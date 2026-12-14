@@ -1,6 +1,5 @@
 import csv
 
-# 1. Read expenses from CSV file
 
 
 def load_expenses(path):
