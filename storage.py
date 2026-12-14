@@ -8,6 +8,7 @@ REQUIRED_COLUMNS = {"date", "category", "description", "amount"}
 
 def load_expenses(path="data/expenses.csv"):
     expenses = []
+    skipped_rows = 0
 
     try:
         with open(path, "r", newline="", encoding="utf-8-sig") as file:
@@ -17,27 +18,37 @@ def load_expenses(path="data/expenses.csv"):
                 reader.fieldnames
             ):
                 print("Error: CSV file has missing or incorrect headers.")
-                return expenses
+                return expenses, skipped_rows
 
             for row in reader:
                 try:
-                    amount = float(row["amount"].strip())
-
-                    if amount < 0:
-                        print("Skipping negative expense:", row)
+                    if not row or not any(
+                        str(value or "").strip() for value in row.values()
+                    ):
+                        skipped_rows += 1
                         continue
 
-                    expense = Expense(
-                        row["date"].strip(),
-                        row["category"].strip(),
-                        row["description"].strip(),
-                        amount,
-                    )
+                    date = (row.get("date") or "").strip()
+                    category = (row.get("category") or "").strip().title()
+                    description = (row.get("description") or "").strip()
+                    amount_text = (row.get("amount") or "").strip()
+
+                    if not date or not category or not description:
+                        skipped_rows += 1
+                        continue
+
+                    amount = float(amount_text)
+
+                    if amount < 0:
+                        skipped_rows += 1
+                        continue
+
+                    expense = Expense(date, category, description, amount)
 
                     expenses.append(expense)
 
-                except (ValueError, AttributeError):
-                    print("Skipping invalid expense:", row)
+                except (ValueError, TypeError, AttributeError):
+                    skipped_rows += 1
 
     except FileNotFoundError:
         print("Error: CSV file not found.")
@@ -45,15 +56,15 @@ def load_expenses(path="data/expenses.csv"):
     except OSError as error:
         print("File error:", error)
 
-    return expenses
+    return expenses, skipped_rows
 
 
 def save_expenses(expenses, path="data/expenses.csv"):
     try:
         with open(path, "w", newline="", encoding="utf-8") as file:
             fieldnames = ["date", "category", "description", "amount"]
-
             writer = csv.DictWriter(file, fieldnames=fieldnames)
+
             writer.writeheader()
 
             for expense in expenses:
@@ -66,30 +77,24 @@ def save_expenses(expenses, path="data/expenses.csv"):
                     }
                 )
 
-        print("Expenses saved successfully.")
+        print("Expenses saved successfully!")
 
     except OSError as error:
         print("File error:", error)
 
 
-def export_json(expenses, path="data/expenses_report.json"):
-    report = []
+def export_json(expenses, path="data/report.json"):
+    category_totals = {}
 
     for expense in expenses:
-        report.append(
-            {
-                "date": expense.date,
-                "category": expense.category,
-                "description": expense.description,
-                "amount": expense.amount,
-            }
-        )
+        category = expense.category
+        category_totals[category] = category_totals.get(category, 0) + expense.amount
 
     try:
         with open(path, "w", encoding="utf-8") as file:
-            json.dump(report, file, indent=4)
+            json.dump(category_totals, file, indent=4)
 
-        print("JSON report exported successfully!")
+        print("Category report exported successfully!")
 
     except OSError as error:
         print("Export error:", error)

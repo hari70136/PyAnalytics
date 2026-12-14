@@ -6,12 +6,13 @@ def main():
     tracker = ExpenseTracker()
 
     # Load existing CSV expenses
-    expenses = load_expenses()
+    expenses, skipped_rows = load_expenses()
+
+    print("\nTOTAL RECORDS:", len(expenses))
+    print("SKIPPED ROWS:", skipped_rows)
 
     for expense in expenses:
         tracker.add_expense(expense)
-
-    print("\nTOTAL RECORDS:", len(tracker.expenses))
 
     while True:
         print("\n========== PyAnalytics ==========")
@@ -47,7 +48,6 @@ def main():
 
         elif choice == "3":
             print("\nBIGGEST EXPENSE")
-
             biggest = tracker.biggest_expense()
 
             if biggest:
@@ -59,7 +59,7 @@ def main():
             print("\nADD NEW EXPENSE")
 
             date = input("Enter date (YYYY-MM-DD): ").strip()
-            category = input("Enter category: ").strip()
+            category = input("Enter category: ").strip().title()
             description = input("Enter description: ").strip()
 
             try:
@@ -73,8 +73,11 @@ def main():
 
                 else:
                     expense = Expense(date, category, description, amount)
+
                     tracker.add_expense(expense)
-                    print("Expense added successfully.")
+                    save_expenses(tracker.expenses)
+
+                    print("Expense added and saved successfully!")
 
             except ValueError:
                 print("Please enter a valid amount.")
@@ -83,16 +86,12 @@ def main():
             save_expenses(tracker.expenses)
 
         elif choice == "6":
-            keyword = input("Enter category or description to search: ").strip().lower()
+            keyword = input("Enter description keyword to search: ").strip().lower()
 
             results = [
                 expense
                 for expense in tracker.expenses
-                if keyword
-                and (
-                    keyword in expense.category.lower()
-                    or keyword in expense.description.lower()
-                )
+                if keyword and keyword in expense.description.lower()
             ]
 
             print("\nSEARCH RESULTS")
