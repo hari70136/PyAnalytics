@@ -1,0 +1,110 @@
+[
+    {
+        "date": "2025-03-01",
+        "category": "Food",
+        "description": "Lunch",
+        "amount": 120.0
+    },
+    {
+        "date": "2025-03-02",
+        "category": "Travel",
+        "description": "Bus ticket",
+        "amount": 40.0
+    },
+    {
+        "date": "2025-03-03",
+        "category": "Shopping",
+        "description": "Shirt",
+        "amount": 800.0
+    },
+    {
+        "date": "2025-03-04",
+        "category": "Food",
+        "description": "Dinner",
+        "amount": 200.0
+    },
+    {
+        "date": "2025-03-05",
+        "category": "Travel",
+        "description": "Train ticket",
+        "amount": 150.0
+    },
+    {
+        "date": "2025-03-06",
+        "category": "Entertainment",
+        "description": "Movie",
+        "amount": 250.0
+    },
+    {
+        "date": "2025-03-07",
+        "category": "Food",
+        "description": "Breakfast",
+        "amount": 80.0
+    },
+    {
+        "date": "2025-03-08",
+        "category": "Shopping",
+        "description": "Shoes",
+        "amount": 1200.0
+    },
+    {
+        "date": "2025-03-09",
+        "category": "Travel",
+        "description": "Auto",
+        "amount": 100.0
+    },
+    {
+        "date": "2025-03-10",
+        "category": "Food",
+        "description": "Lunch",
+        "amount": 150.0
+    },
+    {
+        "date": "2025-03-11",
+        "category": "Entertainment",
+        "description": "Games",
+        "amount": 300.0
+    },
+    {
+        "date": "2025-03-12",
+        "category": "Food",
+        "description": "Dinner",
+        "amount": 180.0
+    },
+    {
+        "date": "2025-03-13",
+        "category": "Travel",
+        "description": "Bus ticket",
+        "amount": 50.0
+    },
+    {
+        "date": "2025-03-14",
+        "category": "Shopping",
+        "description": "Watch",
+        "amount": 650.0
+    },
+    {
+        "date": "2025-03-15",
+        "category": "Food",
+        "description": "Snacks",
+        "amount": 60.0
+    },
+    {
+        "date": "2025-03-16",
+        "category": "Entertainment",
+        "description": "Cinema",
+        "amount": 200.0
+    },
+    {
+        "date": "2025-03-17",
+        "category": "Travel",
+        "description": "Petrol",
+        "amount": 500.0
+    },
+    {
+        "date": "2025-03-18",
+        "category": "Food",
+        "description": "Lunch",
+        "amount": 130.0
+    }
+]
