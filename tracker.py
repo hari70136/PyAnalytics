@@ -13,30 +13,44 @@ class Expense:
 
 
 class ExpenseTracker:
-    def __init__(self):
-        self.expenses = []
+    def __init__(self, database):
+        self.database = database
 
     def add_expense(self, expense):
-        self.expenses.append(expense)
+        self.database.add_expense(
+            expense.date,
+            expense.category,
+            expense.description,
+            expense.amount,
+        )
 
     def show_expenses(self):
-        for expense in self.expenses:
+        for row in self.database.get_all():
+            expense = Expense(
+                row[1],
+                row[2],
+                row[3],
+                row[4],
+            )
             print(expense)
 
     def total_spent(self):
-        return sum(expense.amount for expense in self.expenses)
+        return sum(total for _, total in self.database.totals_by_category())
 
     def totals_by_category(self):
-        totals = {}
-
-        for expense in self.expenses:
-            category = expense.category
-            totals[category] = totals.get(category, 0) + expense.amount
-
-        return totals
+        return dict(self.database.totals_by_category())
 
     def biggest_expense(self):
-        if not self.expenses:
+        expenses = self.database.get_all()
+
+        if not expenses:
             return None
 
-        return max(self.expenses, key=lambda expense: expense.amount)
+        biggest = max(expenses, key=lambda row: row[4])
+
+        return Expense(
+            biggest[1],
+            biggest[2],
+            biggest[3],
+            biggest[4],
+        )

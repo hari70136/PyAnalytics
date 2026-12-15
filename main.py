@@ -1,116 +1,87 @@
-from storage import export_json, load_expenses, save_expenses
+import argparse
+from datetime import datetime
+
+import db
 from tracker import Expense, ExpenseTracker
 
 
 def main():
-    tracker = ExpenseTracker()
+    parser = argparse.ArgumentParser(
+        description="PyAnalytics SQLite Expense Management System"
+    )
 
-    # Load existing CSV expenses
-    expenses, skipped_rows = load_expenses()
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
-    print("\nTOTAL RECORDS:", len(expenses))
-    print("SKIPPED ROWS:", skipped_rows)
+    # Import CSV command
+    import_parser = subparsers.add_parser("import")
+    import_parser.add_argument("path")
 
-    for expense in expenses:
-        tracker.add_expense(expense)
+    # Summary command
+    summary_parser = subparsers.add_parser("summary")
+    summary_parser.add_argument("--month", help="Filter by YYYY-MM")
 
-    while True:
-        print("\n========== PyAnalytics ==========")
-        print("1. Show all expenses")
-        print("2. Totals by category")
-        print("3. Biggest expense")
-        print("4. Add new expense")
-        print("5. Save expenses")
-        print("6. Search expenses")
-        print("7. Export JSON report")
-        print("8. Quit")
+    # List command
+    subparsers.add_parser("list")
 
-        choice = input("\nEnter your choice: ").strip()
+    # Add expense command
+    add_parser = subparsers.add_parser("add")
+    add_parser.add_argument("--date", required=True)
+    add_parser.add_argument("--category", required=True)
+    add_parser.add_argument("--description", required=True)
+    add_parser.add_argument("--amount", type=float, required=True)
 
-        if choice == "1":
-            print("\nALL EXPENSES")
-            print("-" * 65)
+    args = parser.parse_args()
 
-            if not tracker.expenses:
-                print("No expenses found.")
-            else:
-                tracker.show_expenses()
+    db.create_table()
+    tracker = ExpenseTracker(db)
 
-        elif choice == "2":
-            print("\nTOTALS BY CATEGORY")
-            print("-" * 35)
+    if args.command == "import":
+        db.import_csv(args.path)
 
-            for category, amount in tracker.totals_by_category().items():
-                print(f"{category:<15} Rs. {amount:>9.2f}")
+    elif args.command == "list":
+        print("\nALL EXPENSES")
+        tracker.show_expenses()
 
-            print("-" * 35)
-            print(f"Grand Total: Rs. {tracker.total_spent():.2f}")
-
-        elif choice == "3":
-            print("\nBIGGEST EXPENSE")
-            biggest = tracker.biggest_expense()
-
-            if biggest:
-                print(biggest)
-            else:
-                print("No expenses found.")
-
-        elif choice == "4":
-            print("\nADD NEW EXPENSE")
-
-            date = input("Enter date (YYYY-MM-DD): ").strip()
-            category = input("Enter category: ").strip().title()
-            description = input("Enter description: ").strip()
-
+    elif args.command == "summary":
+        if args.month:
             try:
-                amount = float(input("Enter amount: ").strip())
-
-                if not date or not category or not description:
-                    print("All fields are required.")
-
-                elif amount < 0:
-                    print("Amount cannot be negative.")
-
-                else:
-                    expense = Expense(date, category, description, amount)
-
-                    tracker.add_expense(expense)
-                    save_expenses(tracker.expenses)
-
-                    print("Expense added and saved successfully!")
-
+                datetime.strptime(args.month, "%Y-%m")
             except ValueError:
-                print("Please enter a valid amount.")
+                parser.error("Month must use YYYY-MM format.")
 
-        elif choice == "5":
-            save_expenses(tracker.expenses)
-
-        elif choice == "6":
-            keyword = input("Enter description keyword to search: ").strip().lower()
-
-            results = [
-                expense
-                for expense in tracker.expenses
-                if keyword and keyword in expense.description.lower()
-            ]
-
-            print("\nSEARCH RESULTS")
-
-            if results:
-                for expense in results:
-                    print(expense)
-            else:
-                print("No matching expenses found.")
-
-        elif choice == "7":
-            export_json(tracker.expenses)
-
-        elif choice == "8":
-            print("\nThank you for using PyAnalytics!")
-            break
-
+            year, month = args.month.split("-")
+            results = db.monthly_summary(int(month), int(year))
         else:
-            print("Invalid choice. Select 1 to 8.")
+            results = tracker.database.totals_by_category()
+
+        print("\nCATEGORY TOTALS")
+
+        if results:
+            for category, total in results:
+                print(f"{category}: Rs. {total:.2f}")
+        else:
+            print("No expenses found.")
+
+    elif args.command == "add":
+        try:
+            datetime.strptime(args.date, "%Y-%m-%d")
+        except ValueError:
+            parser.error("Date must use YYYY-MM-DD format.")
+
+        if not args.category.strip() or not args.description.strip():
+            parser.error("Category and description cannot be empty.")
+
+        if args.amount < 0:
+            parser.error("Amount cannot be negative.")
+
+        expense = Expense(
+            args.date,
+            args.category.strip().title(),
+            args.description.strip(),
+            args.amount,
+        )
+
+        tracker.add_expense(expense)
 
 
 if __name__ == "__main__":
