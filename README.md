@@ -91,3 +91,89 @@ python main.py --help
 
 ### Developer
 Developed as part of the SkillMe Python Internship Program.
+
+---
+
+## Week 4 – Flask Web Application and Automated Testing
+
+### Project Description
+Extended PyAnalytics into a Flask-based web application to manage expenses through a simple browser interface.
+
+### Features
+- Interactive expense dashboard.
+- Display total spending and category-wise totals.
+- View all expense records.
+- Filter expenses by month.
+- Add new expenses through an HTML form.
+- Validate dates and expense amounts.
+- Reject zero and negative amounts.
+- Store expense records using SQLite.
+- Automated testing using pytest.
+
+### Technologies Used
+- Python
+- Flask
+- SQLite3
+- HTML
+- CSS
+- Pytest
+
+### Project Structure
+```text
+PyAnalytics/
+│
+├── app.py
+├── main.py
+├── tracker.py
+├── storage.py
+├── db.py
+├── test_app.py
+├── requirements.txt
+├── expenses.db
+├── templates/
+│   ├── index.html
+│   ├── expenses.html
+│   └── add.html
+├── data/
+│   ├── expenses.csv
+│   └── report.json
+└── README.md
+```
+
+### How to Run the Flask Application
+
+**1. Install dependencies**
+```bash
+python -m pip install -r requirements.txt
+```
+
+**2. Start the Flask server**
+```bash
+python -m flask --app app run --debug
+```
+
+**3. Open in browser**
+```text
+http://127.0.0.1:5000
+```
+
+### Run Automated Tests
+```bash
+python -m pytest -v
+```
+
+### Week 4 Test Results
+- Dashboard loading test – PASSED
+- Add expense test – PASSED
+- Negative amount validation – PASSED
+- Zero amount validation – PASSED
+
+**Total: 4 tests passed.**
+
+### Week 4 Learning Outcomes
+- Learned Flask application development.
+- Connected Flask with SQLite.
+- Created HTML forms and web pages.
+- Implemented monthly expense filtering.
+- Practiced server-side input validation.
+- Learned automated testing using pytest.

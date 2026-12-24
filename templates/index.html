@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyAnalytics Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+        .total {
+            font-size: 30px;
+            font-weight: bold;
+            color: #167d55;
+        }
+        a {
+            color: #1769aa;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background: #edf2f7;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .category {
+            background: #edf7f1;
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>PyAnalytics Dashboard</h1>
+    <p>Local Automation & Data Processing Hub</p>
+
+    <p>
+        <a href="/">Dashboard</a>
+        <a href="/expenses">All Expenses</a>
+        <a href="/add">Add Expense</a>
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Total Spending</h2>
+        <div class="total">Rs. {{ "%.2f"|format(total_spent) }}</div>
+    </div>
+
+    <div class="card">
+        <h2>Category-wise Spending</h2>
+        <div class="categories">
+            {% for category, total in totals %}
+                <div class="category">
+                    <strong>{{ category }}</strong>
+                    <p>Rs. {{ "%.2f"|format(total) }}</p>
+                </div>
+            {% else %}
+                <p>No expenses found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Expenses</h2>
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Amount</th>
+            </tr>
+
+            {% for expense in expenses[-10:]|reverse %}
+                <tr>
+                    <td>{{ expense[1] }}</td>
+                    <td>{{ expense[2] }}</td>
+                    <td>{{ expense[3] }}</td>
+                    <td>Rs. {{ "%.2f"|format(expense[4]) }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">No expenses found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

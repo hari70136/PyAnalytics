@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Expenses - PyAnalytics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+            color: #222;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+        a {
+            color: #1769aa;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 8px 0;
+        }
+        button {
+            background: #167d55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background: #edf2f7;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>All Expenses</h1>
+
+    <p>
+        <a href="/">Dashboard</a>
+        <a href="/add">Add Expense</a>
+    </p>
+
+    <h3>Filter by Month</h3>
+
+    <form method="GET" action="/expenses">
+        <input type="month" name="month" value="{{ month }}">
+        <button type="submit">Filter</button>
+        <a href="/expenses">Clear Filter</a>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+        </tr>
+
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense[0] }}</td>
+            <td>{{ expense[1] }}</td>
+            <td>{{ expense[2] }}</td>
+            <td>{{ expense[3] }}</td>
+            <td>Rs. {{ "%.2f"|format(expense[4]) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No expenses found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 import sqlite3
 
 from storage import load_expenses
@@ -5,13 +6,13 @@ from storage import load_expenses
 DB_NAME = "expenses.db"
 
 
-def connect_db():
-    return sqlite3.connect(DB_NAME)
+def connect_db(db_name=DB_NAME):
+    return sqlite3.connect(db_name)
 
 
-def create_table():
+def create_table(db_name=DB_NAME):
     try:
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS expenses (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,9 +28,9 @@ def create_table():
         print("Database error:", error)
 
 
-def add_expense(date, category, description, amount):
+def add_expense(date, category, description, amount, db_name=DB_NAME):
     try:
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             conn.execute(
                 """
                 INSERT INTO expenses (date, category, description, amount)
@@ -43,9 +44,9 @@ def add_expense(date, category, description, amount):
         print("Database error:", error)
 
 
-def get_all():
+def get_all(db_name=DB_NAME):
     try:
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             cursor = conn.execute(
                 """
                 SELECT id, date, category, description, amount
@@ -60,9 +61,9 @@ def get_all():
         return []
 
 
-def totals_by_category():
+def totals_by_category(db_name=DB_NAME):
     try:
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             cursor = conn.execute(
                 """
                 SELECT category, SUM(amount)
@@ -78,9 +79,9 @@ def totals_by_category():
         return []
 
 
-def monthly_summary(month, year):
+def monthly_summary(month, year, db_name=DB_NAME):
     try:
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             cursor = conn.execute(
                 """
                 SELECT category, SUM(amount)
@@ -99,7 +100,7 @@ def monthly_summary(month, year):
         return []
 
 
-def import_csv(path):
+def import_csv(path, db_name=DB_NAME):
     try:
         expenses, skipped_rows = load_expenses(path)
 
@@ -107,7 +108,7 @@ def import_csv(path):
             print("No expenses found to import.")
             return
 
-        with connect_db() as conn:
+        with connect_db(db_name) as conn:
             existing = conn.execute(
                 """
                 SELECT date, category, description, amount
